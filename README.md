@@ -1,9 +1,20 @@
 # PQC Inventory Scanner
 
-A read-only scanner that finds cryptographic material in code,
-configs and files and reports what is classical, hybrid,
-post-quantum or deprecated, so a team can see what needs migrating
-before the 2030 NIST deadline.
+A post-quantum cryptography inventory scanner. Point it at a codebase
+and it finds every cryptographic algorithm in use, RSA, ECDSA, Ed25519,
+Diffie-Hellman, AES, SHA, MD5, ML-KEM, ML-DSA, SLH-DSA and hybrid
+X25519MLKEM768, in code, configs, certificates, keys, Dockerfiles and
+CI configs, and reports what is classical, hybrid, post-quantum or
+deprecated, so a team can see what needs migrating before the 2030 NIST
+deadline.
+
+This is the inventory step the NSA's December 2026 advisory asks for
+first: list where cryptography is used and which algorithms each use
+relies on, before planning the migration. It reports P-256 wherever it
+appears, in code, configs and certificate signature algorithms, which
+is the starting point for finding the chains Chrome will distrust
+from March 15, 2027, any CA key using ECDSA P-256. For a live check
+of a single chain, use the Delivered Post-Quantum Verifier.
 
 ## What it does
 
