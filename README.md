@@ -1,4 +1,4 @@
-# PQC Inventory Scanner
+# Jargon - A PQC Inventory Scanner
 
 A post-quantum cryptography inventory scanner. Point it at a codebase
 and it finds every cryptographic algorithm in use, RSA, ECDSA, Ed25519,
