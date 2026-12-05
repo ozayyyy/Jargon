@@ -1,0 +1,37 @@
+name: Self-test action
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  self-test:
+    name: Action finds weak crypto and passes clean code
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Create fixture directories
+        run: |
+          mkdir -p /tmp/weak-code /tmp/clean-code
+          printf 'import hashlib\n\nprint(hashlib.md5(b"password").hexdigest())\n# Legacy service still uses an RSA 1024 key.\n' > /tmp/weak-code/app.py
+          printf 'import hashlib\n\nprint(hashlib.sha256(b"hello").hexdigest())\n' > /tmp/clean-code/app.py
+      - name: Scan the weak fixture
+        id: weak
+        continue-on-error: true
+        uses: ./
+        with:
+          path: /tmp/weak-code
+      - name: The weak scan must have failed
+        if: steps.weak.outcome != 'failure'
+        run: |
+          echo "Expected the action to fail against code with high-severity findings."
+          exit 1
+      - name: Scan the clean fixture
+        uses: ./
+        with:
+          path: /tmp/clean-code
