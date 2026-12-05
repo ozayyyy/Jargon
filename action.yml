@@ -1,0 +1,44 @@
+name: "PQC Inventory Scanner"
+description: "Scan a codebase for classical, hybrid, post-quantum and deprecated cryptography, and report what needs migrating."
+author: "Osama Asghar"
+inputs:
+  path:
+    description: "Directory or file to scan."
+    required: false
+    default: "."
+  format:
+    description: "Output format. human prints the readable report, json prints the report as JSON, csv writes findings.csv and prints the readable report."
+    required: false
+    default: "human"
+  fail-on-high:
+    description: "Fail the workflow step when high-severity findings are present. Set to false to report without failing."
+    required: false
+    default: "true"
+runs:
+  using: "composite"
+  steps:
+    - name: Scan for cryptographic material
+      shell: bash
+      run: |
+        case "${{ inputs.format }}" in
+          human|json|csv) ;;
+          *) echo "error: format must be human, json, or csv" >&2; exit 2;;
+        esac
+        args=()
+        if [ "${{ inputs.format }}" = "json" ]; then
+          args+=(--json)
+        elif [ "${{ inputs.format }}" = "csv" ]; then
+          args+=(--csv-out findings.csv)
+        fi
+        set +e
+        python3 "${{ github.action_path }}/pqc_inventory.py" --path "${{ inputs.path }}" "${args[@]}"
+        rc=$?
+        set -e
+        if [ "$rc" = "1" ] && [ "${{ inputs.fail-on-high }}" = "false" ]; then
+          echo "High-severity findings are present, but fail-on-high is false, so the step passes."
+          exit 0
+        fi
+        exit "$rc"
+branding:
+  icon: "shield"
+  color: "green"

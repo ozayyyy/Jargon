@@ -48,6 +48,27 @@ takes a directory or file name to skip and can be repeated.
 `.git`, `node_modules`, `venv` and other build output are skipped
 by default.
 
+## GitHub Action
+
+The scanner is also a GitHub Action, so a repository can fail its
+build when high-severity cryptography is present:
+
+```yaml
+- uses: ozayyyy/Jargon@v1
+  with:
+    path: .
+```
+
+Inputs:
+
+- `path`, directory or file to scan, default `.`.
+- `format`, output format, `human`, `json` or `csv`, default `human`.
+  `json` prints the report as JSON, `csv` writes `findings.csv` and
+  prints the readable report.
+- `fail-on-high`, fail the step when high-severity findings are
+  present, default `true`. Set it to `false` to report without
+  failing the workflow.
+
 ## Exit codes
 
 - `0`, no high-severity findings.
